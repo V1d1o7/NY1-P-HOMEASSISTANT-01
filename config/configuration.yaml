@@ -19,6 +19,7 @@ template:
   - !include sensors.yaml
   - !include switches.yaml
   - !include weather.yaml
+input_select: !include inputselect.yaml
 sensor:
   - platform: mqtt_room # "Guest Keys Discovery"
     name: "Guest_Keys"

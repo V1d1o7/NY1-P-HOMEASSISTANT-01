@@ -2067,3 +2067,55 @@
       adapt_brightness: true
       transition: '2'
   mode: single
+
+- id: 'av_router_spotify_playlists'
+  alias: AV Router - Load Spotify playlists
+  description: Loads your Spotify playlist names into the router's Spotify picker.
+  mode: single
+  triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: time_pattern
+    hours: /6
+  conditions: []
+  actions:
+  - action: media_player.browse_media
+    target:
+      entity_id: media_player.spotify_tristan_van_tine
+    data:
+      media_content_type: current_user_playlists
+      media_content_id: current_user_playlists
+    response_variable: lib
+  - variables:
+      names: >-
+        {{ (lib['media_player.spotify_tristan_van_tine'].children | default([]))
+           | map(attribute='title') | unique | list }}
+  - condition: template
+    value_template: "{{ names | count > 0 }}"
+  - action: input_select.set_options
+    target:
+      entity_id: input_select.av_spotify_pick
+    data:
+      options: "{{ ['Resume'] + (names | reject('eq', 'Resume') | list)[:50] }}"
+
+- id: 'av_router_pgm_sync'
+  alias: AV Router - Sync PGM from what is playing
+  description: Keeps the router's PGM bus matched to what is actually playing.
+  mode: restart
+  triggers:
+  - trigger: event
+    event_type: state_changed
+  - trigger: homeassistant
+    event: start
+  conditions:
+  - condition: template
+    value_template: >-
+      {{ trigger.platform != 'event'
+         or trigger.event.data.entity_id.startswith('media_player.') }}
+  actions:
+  # Let a TAKE or a cast hand-off finish first.
+  - delay:
+      seconds: 3
+  - action: script.av_router
+    data:
+      action: sync

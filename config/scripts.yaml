@@ -285,3 +285,286 @@ tbr_sw_dim_conf:
     value: 170
   alias: TBR SW Dim Conf
   description: ''
+
+av_router:
+  alias: AV Router
+  description: "PVW/PGM audio router. action: take, ftb or sync."
+  icon: mdi:video-switch
+  mode: queued
+  max: 5
+  fields:
+    action:
+      name: Action
+      selector:
+        select:
+          options: [take, ftb, sync]
+  variables:
+    outputs:
+      Bedroom: media_player.ny1_p_smartspeaker_01
+      Kitchen: media_player.computer
+      Bathroom: media_player.office_mini_speaker
+      NY1: media_player.ny1
+    stations:
+      Gaydio London: 50f21d6e-02a0-476c-8361-cfa6e8509add
+      BBC Radio 1: a1b40e7a-94fe-4199-bd8f-31a7ed074a53
+      BBC Radio 2: 3606ef8c-cd58-4440-8c47-dbf1e0cacdac
+      BBC Radio 3: 03e68f6d-1ca3-459f-891a-c55d84711646
+      BBC Radio 4: 19621204-3051-48ea-ba58-1de4e02d034f
+      Dance Wave!: 962cc6df-0601-11e8-ae97-52543be04c81
+      NPR 24HR: 7ba4c184-fc2b-11e9-bbf2-52543be04c81
+      BBC World Service: 598c4d0e-6b06-43fb-bff4-717c591213a9
+    station_buttons:
+      Gaydio: Gaydio London
+      Radio 1: BBC Radio 1
+    spotify: media_player.spotify_tristan_van_tine
+    new_src: "{{ states('input_select.av_pvw_source') }}"
+    new_dst: "{{ states('input_select.av_pvw_dest') }}"
+    old_src: "{{ states('input_select.av_pgm_source') }}"
+    old_dst: "{{ states('input_select.av_pgm_dest') }}"
+    pick: "{{ states('input_select.av_spotify_pick') }}"
+    station: "{{ states('input_select.av_radio_pick') }}"
+  sequence:
+  # Keep the destination dropdowns in step with the outputs map above.
+  - if:
+    - condition: template
+      value_template: "{{ state_attr('input_select.av_pvw_dest', 'options') != (outputs.keys() | list) }}"
+    then:
+    - action: input_select.set_options
+      target:
+        entity_id: input_select.av_pvw_dest
+      data:
+        options: "{{ outputs.keys() | list }}"
+    - action: input_select.set_options
+      target:
+        entity_id: input_select.av_pgm_dest
+      data:
+        options: "{{ ['Black'] + (outputs.keys() | list) }}"
+  - if:
+    - condition: template
+      value_template: "{{ state_attr('input_select.av_radio_pick', 'options') != (stations.keys() | list) }}"
+    then:
+    - action: input_select.set_options
+      target:
+        entity_id: input_select.av_radio_pick
+      data:
+        options: "{{ stations.keys() | list }}"
+
+  - choose:
+
+    # ─────────────── TAKE: PVW to PGM, then flip-flop the buses ───────────────
+    - conditions:
+      - condition: template
+        value_template: "{{ action == 'take' }}"
+      sequence:
+      - condition: template
+        value_template: >-
+          {{ new_dst in outputs and (not (new_src == old_src and new_dst == old_dst)
+             or new_src == 'Radio'
+             or (new_src == 'Spotify' and pick != 'Resume')) }}
+      # Moving to a different speaker: clear the old one first.
+      - if:
+        - condition: template
+          value_template: "{{ old_dst in outputs and old_dst != new_dst }}"
+        then:
+        - action: media_player.media_stop
+          target:
+            entity_id: "{{ outputs[old_dst] }}"
+          continue_on_error: true
+      - choose:
+        - conditions:
+          - condition: template
+            value_template: "{{ new_src == 'Spotify' }}"
+          sequence:
+          # Built-in Spotify integration: finds the speaker in Spotify's device list by its HA name.
+          - variables:
+              want: "{{ (state_attr(outputs[new_dst], 'friendly_name') or '') | lower }}"
+              device: >-
+                {%- set ns = namespace(m='') -%}
+                {%- for d in state_attr(spotify, 'source_list') or [] -%}
+                  {%- if ns.m == '' and d | lower == want -%}{%- set ns.m = d -%}{%- endif -%}
+                {%- endfor -%}
+                {{ ns.m }}
+          - if:
+            - condition: template
+              value_template: "{{ device == '' }}"
+            then:
+            - stop: "Spotify can't see that speaker right now. Pick it once from Spotify on your phone, then TAKE again."
+              error: true
+          - action: media_player.select_source
+            target:
+              entity_id: "{{ spotify }}"
+            data:
+              source: "{{ device }}"
+          - if:
+            - condition: template
+              value_template: "{{ pick not in ['Resume', 'unknown', 'unavailable', ''] }}"
+            then:
+            - action: media_player.browse_media
+              target:
+                entity_id: "{{ spotify }}"
+              data:
+                media_content_type: current_user_playlists
+                media_content_id: current_user_playlists
+              response_variable: lib
+            - variables:
+                item: >-
+                  {{ (lib[spotify].children | default([]) | selectattr('title', 'eq', pick) | list | first) or {} }}
+            - if:
+              - condition: template
+                value_template: "{{ item.media_content_id is defined }}"
+              then:
+              - action: media_player.play_media
+                target:
+                  entity_id: "{{ spotify }}"
+                data:
+                  media_content_id: "{{ item.media_content_id }}"
+                  media_content_type: "{{ item.media_content_type | default('playlist') }}"
+              else:
+              - action: media_player.media_play
+                target:
+                  entity_id: "{{ spotify }}"
+                continue_on_error: true
+            else:
+            - action: media_player.media_play
+              target:
+                entity_id: "{{ spotify }}"
+              continue_on_error: true
+        # Radio: the Station dropdown. Gaydio / Radio 1: their one-tap buttons.
+        - conditions:
+          - condition: template
+            value_template: >-
+              {{ (new_src == 'Radio' and station in stations)
+                 or (new_src in station_buttons and station_buttons[new_src] in stations) }}
+          sequence:
+          - action: media_player.play_media
+            target:
+              entity_id: "{{ outputs[new_dst] }}"
+            data:
+              media_content_id: >-
+                media-source://radio_browser/{{ stations[station if new_src == 'Radio' else station_buttons[new_src]] }}
+              media_content_type: music
+        default:
+        - stop: "Pick a radio station first."
+          error: true
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.av_pgm_source
+        data:
+          option: "{{ new_src }}"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.av_pgm_dest
+        data:
+          option: "{{ new_dst }}"
+      # Flip-flop: the old PGM now sits in PVW, so TAKE again swaps back.
+      - if:
+        - condition: template
+          value_template: "{{ old_src != 'Black' and old_dst in outputs }}"
+        then:
+        - action: input_select.select_option
+          target:
+            entity_id: input_select.av_pvw_source
+          data:
+            option: "{{ old_src }}"
+        - action: input_select.select_option
+          target:
+            entity_id: input_select.av_pvw_dest
+          data:
+            option: "{{ old_dst }}"
+
+    # ─────────────── FTB: fade PGM out over 3 s, stop, restore volume ───────────────
+    - conditions:
+      - condition: template
+        value_template: "{{ action == 'ftb' }}"
+      sequence:
+      - if:
+        - condition: template
+          value_template: "{{ old_dst in outputs }}"
+        then:
+        - variables:
+            ent: "{{ outputs[old_dst] }}"
+            v0: "{{ state_attr(outputs[old_dst], 'volume_level') | float(0.3) }}"
+        - repeat:
+            count: 10
+            sequence:
+            - action: media_player.volume_set
+              target:
+                entity_id: "{{ ent }}"
+              data:
+                volume_level: "{{ (v0 * (1 - repeat.index / 10)) | round(2) }}"
+            - delay:
+                milliseconds: 300
+        - action: media_player.media_stop
+          target:
+            entity_id: "{{ ent }}"
+          continue_on_error: true
+        - action: media_player.volume_set
+          target:
+            entity_id: "{{ ent }}"
+          data:
+            volume_level: "{{ v0 }}"
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.av_pgm_source
+        data:
+          option: Black
+      - action: input_select.select_option
+        target:
+          entity_id: input_select.av_pgm_dest
+        data:
+          option: Black
+
+    # ─────────────── SYNC: set PGM from whatever is actually playing ───────────────
+    # NY1 (the group) wins over a single speaker. Unknown sources leave PGM alone.
+    - conditions:
+      - condition: template
+        value_template: "{{ action == 'sync' }}"
+      sequence:
+      - variables:
+          onair: >-
+            {%- set order = (['NY1'] if 'NY1' in outputs else []) + (outputs.keys() | reject('eq', 'NY1') | list) -%}
+            {%- set ns = namespace(dst='', src='') -%}
+            {%- for name in order if ns.dst == '' -%}
+              {%- set ent = outputs[name] -%}
+              {%- if states(ent) in ['playing', 'paused', 'buffering'] -%}
+                {%- set app = (state_attr(ent, 'app_name') or '') | lower -%}
+                {%- set blob = ((state_attr(ent, 'media_content_id') or '') ~ ' '
+                               ~ (state_attr(ent, 'media_title') or '') ~ ' '
+                               ~ (state_attr(ent, 'media_artist') or '')) | lower -%}
+                {%- set ns.src = 'Other' -%}
+                {%- if 'spotify' in app -%}{%- set ns.src = 'Spotify' -%}
+                {%- else -%}
+                  {%- set hit = namespace(n='') -%}
+                  {%- for name_, uuid in stations.items() -%}
+                    {%- if hit.n == '' and (uuid in blob or name_ | lower in blob or (name_ | lower).split(' ')[0] in blob) -%}{%- set hit.n = name_ -%}{%- endif -%}
+                  {%- endfor -%}
+                  {%- if hit.n != '' -%}
+                    {%- set btn = station_buttons | dictsort | selectattr(1, 'eq', hit.n) | map(attribute=0) | list -%}
+                    {%- set ns.src = btn[0] if btn else 'Radio' -%}
+                  {%- elif 'radio_browser' in blob -%}{%- set ns.src = 'Radio' -%}
+                  {%- endif -%}
+                {%- endif -%}
+                {%- set ns.dst = name -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {{ {'src': ns.src or 'Black', 'dst': ns.dst or 'Black'} }}
+      - condition: template
+        value_template: "{{ onair.src != 'Other' }}"
+      - if:
+        - condition: template
+          value_template: "{{ old_src != onair.src }}"
+        then:
+        - action: input_select.select_option
+          target:
+            entity_id: input_select.av_pgm_source
+          data:
+            option: "{{ onair.src }}"
+      - if:
+        - condition: template
+          value_template: "{{ old_dst != onair.dst }}"
+        then:
+        - action: input_select.select_option
+          target:
+            entity_id: input_select.av_pgm_dest
+          data:
+            option: "{{ onair.dst }}"

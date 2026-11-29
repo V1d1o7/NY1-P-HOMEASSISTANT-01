@@ -609,35 +609,746 @@ config:
       - button_type: name
         card_type: pop-up
         cards:
-        - card:
-            type: vertical-stack
-          card_param: cards
-          filter:
-            exclude:
-            - state: unavailable
-            include:
-            - domain: media_player
-              options:
-                card_layout: large
-                card_type: media-player
-                entity: this.entity_id
-                sub_button:
-                - entity: this.entity_id
-                  select_attribute: source_list
-                  show_arrow: false
-                  show_background: true
-                type: custom:bubble-card
-          show_empty: false
-          sort:
-            method: state
-          type: custom:auto-entities
+        - cards:
+          - custom_fields:
+              route: "[[[ const s = (states['input_select.av_pvw_source'] || {}).state,\
+                \ d = (states['input_select.av_pvw_dest'] || {}).state; return (s\
+                \ === 'Black' || d === 'Black') ? 'BLACK' : s + ' \u2192 ' + d; ]]]"
+              sub: "[[[ const s = (states['input_select.av_pvw_source'] || {}).state;\
+                \ const sp = (states['input_select.av_spotify_pick'] || {}).state;\
+                \ const rp = (states['input_select.av_radio_pick'] || {}).state; if\
+                \ (s === 'Radio' && rp) return rp; if (s === 'Spotify' && sp && sp\
+                \ !== 'Resume') return sp; return 'Ready \xB7 press TAKE'; ]]]"
+              tag: PVW
+            show_icon: false
+            show_name: false
+            styles:
+              card:
+              - height: 92px
+              - border-radius: 12px
+              - padding: 10px 12px
+              - background: rgba(8,8,12,0.85)
+              - border: '1px solid #00e676'
+              - box-shadow: 0 0 18px rgba(0,230,118,0.20)
+              custom_fields:
+                route:
+                - font-size: 15px
+                - font-weight: '700'
+                - color: '#fff'
+                - align-self: center
+                - white-space: nowrap
+                - overflow: hidden
+                - text-overflow: ellipsis
+                - max-width: 100%
+                sub:
+                - font-size: 11px
+                - color: rgba(255,255,255,0.6)
+                - white-space: nowrap
+                - overflow: hidden
+                - text-overflow: ellipsis
+                - max-width: 100%
+                tag:
+                - background: '#00e676'
+                - color: '#000'
+                - font-size: 10px
+                - font-weight: '800'
+                - letter-spacing: 1.5px
+                - padding: 2px 8px
+                - border-radius: 4px
+              grid:
+              - grid-template-areas: '"tag" "route" "sub"'
+              - grid-template-rows: auto 1fr auto
+              - justify-items: start
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            - media_player.computer
+            - media_player.ny1_p_smartspeaker_01
+            - media_player.office_mini_speaker
+            - media_player.ny1
+            - input_select.av_spotify_pick
+            - input_select.av_radio_pick
+            type: custom:button-card
+          - custom_fields:
+              route: "[[[ const s = (states['input_select.av_pgm_source'] || {}).state,\
+                \ d = (states['input_select.av_pgm_dest'] || {}).state; return (s\
+                \ === 'Black' || d === 'Black') ? 'BLACK' : s + ' \u2192 ' + d; ]]]"
+              sub: "[[[ const src = (states['input_select.av_pgm_source'] || {}).state;\
+                \ const dst = (states['input_select.av_pgm_dest'] || {}).state; let\
+                \ e = null; if (!src || src === 'Black' || dst === 'Black') e = null;\
+                \ else if (src === 'Spotify') e = states['media_player.spotify_tristan_van_tine'];\
+                \ else e = (Object.keys(states).filter(k => k.startsWith('media_player.')\
+                \ && !k.startsWith('media_player.spotify')).map(k => states[k]).find(s\
+                \ => s && s.state === 'playing' && !((s.attributes || {}).app_name\
+                \ || '').toLowerCase().includes('spotify')) || null); if (!e) return\
+                \ ''; const a = e.attributes; const t = [a.media_title, a.media_artist].filter(Boolean).join('\
+                \ \xB7 '); return t || src; ]]]"
+              tag: PGM
+            show_icon: false
+            show_name: false
+            styles:
+              card:
+              - height: 92px
+              - border-radius: 12px
+              - padding: 10px 12px
+              - border: '1px solid #ff1744'
+              - box-shadow: 0 0 18px rgba(255,23,68,0.30)
+              - background: '[[[ const src = (states[''input_select.av_pgm_source'']
+                  || {}).state; const dst = (states[''input_select.av_pgm_dest'']
+                  || {}).state; let e = null; if (!src || src === ''Black'' || dst
+                  === ''Black'') e = null; else if (src === ''Spotify'') e = states[''media_player.spotify_tristan_van_tine''];
+                  else e = (Object.keys(states).filter(k => k.startsWith(''media_player.'')
+                  && !k.startsWith(''media_player.spotify'')).map(k => states[k]).find(s
+                  => s && s.state === ''playing'' && !((s.attributes || {}).app_name
+                  || '''').toLowerCase().includes(''spotify'')) || null); const p
+                  = e ? e.attributes.entity_picture : null; return p ? `linear-gradient(rgba(8,8,12,0.72),
+                  rgba(8,8,12,0.9)), url(${p}) center / cover` : ''rgba(8,8,12,0.85)'';
+                  ]]]'
+              custom_fields:
+                route:
+                - font-size: 15px
+                - font-weight: '700'
+                - color: '#fff'
+                - align-self: center
+                - white-space: nowrap
+                - overflow: hidden
+                - text-overflow: ellipsis
+                - max-width: 100%
+                sub:
+                - font-size: 11px
+                - color: rgba(255,255,255,0.6)
+                - white-space: nowrap
+                - overflow: hidden
+                - text-overflow: ellipsis
+                - max-width: 100%
+                tag:
+                - background: '#ff1744'
+                - color: '#fff'
+                - font-size: 10px
+                - font-weight: '800'
+                - letter-spacing: 1.5px
+                - padding: 2px 8px
+                - border-radius: 4px
+              grid:
+              - grid-template-areas: '"tag" "route" "sub"'
+              - grid-template-rows: auto 1fr auto
+              - justify-items: start
+            triggers_update: all
+            type: custom:button-card
+          columns: 2
+          square: false
+          type: grid
+        - name: SOURCE
+          show_icon: false
+          styles:
+            card:
+            - background: none
+            - border: none
+            - box-shadow: none
+            - padding: 2px 4px 0
+            - height: 22px
+            name:
+            - justify-self: start
+            - font-size: 11px
+            - font-weight: '700'
+            - letter-spacing: 2px
+            - color: rgba(255,255,255,0.45)
+          type: custom:button-card
+        - cards:
+          - icon: mdi:spotify
+            layout: vertical
+            name: Spotify
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_source''] ||
+                  {}).state === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - white-space: nowrap
+              - color: rgba(255,255,255,0.85)
+            tap_action:
+              action: perform-action
+              data:
+                option: Spotify
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_source
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: Spotify
+          - icon: mdi:radio
+            layout: vertical
+            name: Gaydio
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_source''] ||
+                  {}).state === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - white-space: nowrap
+              - color: rgba(255,255,255,0.85)
+            tap_action:
+              action: perform-action
+              data:
+                option: Gaydio
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_source
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: Gaydio
+          - icon: mdi:radio-tower
+            layout: vertical
+            name: Radio 1
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_source''] ||
+                  {}).state === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - white-space: nowrap
+              - color: rgba(255,255,255,0.85)
+            tap_action:
+              action: perform-action
+              data:
+                option: Radio 1
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_source
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: Radio 1
+          - icon: mdi:radio-fm
+            layout: vertical
+            name: Radio
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_source''] ||
+                  {}).state === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_source''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_source'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - white-space: nowrap
+              - color: rgba(255,255,255,0.85)
+            tap_action:
+              action: perform-action
+              data:
+                option: Radio
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_source
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: Radio
+          columns: 4
+          square: false
+          type: grid
+        - card_type: select
+          entity: input_select.av_spotify_pick
+          icon: mdi:spotify
+          name: Spotify
+          styles: ".bubble-select-background, .bubble-button-background {\n  background:\
+            \ rgba(29,185,84,0.10) !important;\n  border: 1px solid rgba(29,185,84,0.35)\
+            \ !important;\n}\n.bubble-icon { color: #1db954 !important; }\n"
+          type: custom:bubble-card
+          visibility:
+          - condition: state
+            entity: input_select.av_pvw_source
+            state: Spotify
+        - card_type: select
+          entity: input_select.av_radio_pick
+          icon: mdi:radio
+          name: Station
+          styles: ".bubble-select-background, .bubble-button-background {\n  background:\
+            \ rgba(124,77,255,0.12) !important;\n  border: 1px solid rgba(124,77,255,0.40)\
+            \ !important;\n}\n.bubble-icon { color: #b47cff !important; }\n"
+          type: custom:bubble-card
+          visibility:
+          - condition: state
+            entity: input_select.av_pvw_source
+            state: Radio
+        - name: DESTINATION
+          show_icon: false
+          styles:
+            card:
+            - background: none
+            - border: none
+            - box-shadow: none
+            - padding: 2px 4px 0
+            - height: 22px
+            name:
+            - justify-self: start
+            - font-size: 11px
+            - font-weight: '700'
+            - letter-spacing: 2px
+            - color: rgba(255,255,255,0.45)
+          type: custom:button-card
+        - cards:
+          - icon: mdi:bed-king
+            layout: vertical
+            name: Bedroom
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_dest''] || {}).state
+                  === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - color: rgba(255,255,255,0.85)
+              - white-space: normal
+              - line-height: '1.15'
+              - text-align: center
+            tap_action:
+              action: perform-action
+              data:
+                option: Bedroom
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_dest
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: Bedroom
+          - icon: mdi:silverware-fork-knife
+            layout: vertical
+            name: Kitchen
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_dest''] || {}).state
+                  === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - color: rgba(255,255,255,0.85)
+              - white-space: normal
+              - line-height: '1.15'
+              - text-align: center
+            tap_action:
+              action: perform-action
+              data:
+                option: Kitchen
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_dest
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: Kitchen
+          - icon: mdi:shower
+            layout: vertical
+            name: Bathroom
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_dest''] || {}).state
+                  === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - color: rgba(255,255,255,0.85)
+              - white-space: normal
+              - line-height: '1.15'
+              - text-align: center
+            tap_action:
+              action: perform-action
+              data:
+                option: Bathroom
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_dest
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: Bathroom
+          - icon: mdi:home-sound-out
+            layout: vertical
+            name: NY1
+            show_state: false
+            styles:
+              card:
+              - height: 68px
+              - border-radius: 12px
+              - padding: 6px 4px
+              - background: '[[[ return (states[''input_select.av_pvw_dest''] || {}).state
+                  === variables.v ? ''linear-gradient(180deg, rgba(0,230,118,0.22),
+                  rgba(0,230,118,0.06))'' : ''rgba(255,255,255,0.035)''; ]]]'
+              - border: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''2px solid #ff1744''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''2px solid #00e676''; return
+                  ''1px solid rgba(255,255,255,0.08)''; ]]]'
+              - box-shadow: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''0 0 16px rgba(255,23,68,0.45), inset 0
+                  0 10px rgba(255,23,68,0.15)''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''0 0 12px rgba(0,230,118,0.30)'';
+                  return ''none''; ]]]'
+              icon:
+              - width: 22px
+              - color: '[[[ if ((states[''input_select.av_pgm_dest''] || {}).state
+                  === variables.v) return ''#ff5c7a''; if ((states[''input_select.av_pvw_dest'']
+                  || {}).state === variables.v) return ''#5dffa8''; return ''rgba(255,255,255,0.7)'';
+                  ]]]'
+              name:
+              - font-size: 10.5px
+              - font-weight: '700'
+              - letter-spacing: 1.2px
+              - text-transform: uppercase
+              - margin-top: 4px
+              - color: rgba(255,255,255,0.85)
+              - white-space: normal
+              - line-height: '1.15'
+              - text-align: center
+            tap_action:
+              action: perform-action
+              data:
+                option: NY1
+              perform_action: input_select.select_option
+              target:
+                entity_id: input_select.av_pvw_dest
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            type: custom:button-card
+            variables:
+              v: NY1
+          columns: 4
+          square: false
+          type: grid
+        - cards:
+          - icon: mdi:television-off
+            layout: icon_name
+            name: FTB
+            styles:
+              card:
+              - height: 56px
+              - border-radius: 12px
+              - background: rgba(0,0,0,0.6)
+              - border: 1px solid rgba(255,255,255,0.15)
+              grid:
+              - grid-template-areas: '"i n"'
+              - grid-template-columns: 22px auto
+              - column-gap: 8px
+              - justify-content: center
+              icon:
+              - width: 20px
+              - color: rgba(255,255,255,0.8)
+              name:
+              - font-size: 13px
+              - font-weight: '700'
+              - letter-spacing: 2px
+              - color: rgba(255,255,255,0.85)
+            tap_action:
+              action: perform-action
+              data:
+                action: ftb
+              perform_action: script.av_router
+            type: custom:button-card
+          - icon: mdi:swap-horizontal-bold
+            layout: icon_name
+            name: TAKE
+            styles:
+              card:
+              - height: 56px
+              - border-radius: 12px
+              - background: '[[[ const same = (states[''input_select.av_pvw_source'']
+                  || {}).state === (states[''input_select.av_pgm_source''] || {}).state
+                  && (states[''input_select.av_pvw_dest''] || {}).state === (states[''input_select.av_pgm_dest'']
+                  || {}).state; return same ? ''rgba(255,23,68,0.12)'' : ''linear-gradient(180deg,
+                  #ff2e55, #c8102e)''; ]]]'
+              - border: 1px solid rgba(255,80,100,0.6)
+              - box-shadow: '[[[ const same = (states[''input_select.av_pvw_source'']
+                  || {}).state === (states[''input_select.av_pgm_source''] || {}).state
+                  && (states[''input_select.av_pvw_dest''] || {}).state === (states[''input_select.av_pgm_dest'']
+                  || {}).state; return same ? ''none'' : ''0 0 20px rgba(255,23,68,0.5)'';
+                  ]]]'
+              grid:
+              - grid-template-areas: '"i n"'
+              - grid-template-columns: 26px auto
+              - column-gap: 8px
+              - justify-content: center
+              icon:
+              - width: 24px
+              - color: '#fff'
+              name:
+              - font-size: 16px
+              - font-weight: '800'
+              - letter-spacing: 3px
+              - color: '#fff'
+            tap_action:
+              action: perform-action
+              data:
+                action: take
+              perform_action: script.av_router
+            triggers_update:
+            - input_select.av_pvw_source
+            - input_select.av_pvw_dest
+            - input_select.av_pgm_source
+            - input_select.av_pgm_dest
+            - input_select.av_spotify_pick
+            type: custom:button-card
+          type: horizontal-stack
+        - name: OUTPUTS
+          show_icon: false
+          styles:
+            card:
+            - background: none
+            - border: none
+            - box-shadow: none
+            - padding: 2px 4px 0
+            - height: 22px
+            name:
+            - justify-self: start
+            - font-size: 11px
+            - font-weight: '700'
+            - letter-spacing: 2px
+            - color: rgba(255,255,255,0.45)
+          type: custom:button-card
+        - card_type: media-player
+          entity: media_player.ny1_p_smartspeaker_01
+          hide:
+            power_button: true
+          icon: mdi:bed-king
+          name: Bedroom
+          styles: ".bubble-button-background {\n  background: rgba(255,255,255,0.035)\
+            \ !important;\n  border: 1px solid rgba(255,255,255,0.07) !important;\n\
+            }\n"
+          type: custom:bubble-card
+        - card_type: media-player
+          entity: media_player.computer
+          hide:
+            power_button: true
+          icon: mdi:silverware-fork-knife
+          name: Kitchen
+          styles: ".bubble-button-background {\n  background: rgba(255,255,255,0.035)\
+            \ !important;\n  border: 1px solid rgba(255,255,255,0.07) !important;\n\
+            }\n"
+          type: custom:bubble-card
+        - card_type: media-player
+          entity: media_player.office_mini_speaker
+          hide:
+            power_button: true
+          icon: mdi:shower
+          name: Bathroom
+          styles: ".bubble-button-background {\n  background: rgba(255,255,255,0.035)\
+            \ !important;\n  border: 1px solid rgba(255,255,255,0.07) !important;\n\
+            }\n"
+          type: custom:bubble-card
+        - card_type: media-player
+          entity: media_player.ny1
+          hide:
+            power_button: true
+          icon: mdi:home-sound-out
+          name: NY1
+          styles: ".bubble-button-background {\n  background: rgba(255,255,255,0.035)\
+            \ !important;\n  border: 1px solid rgba(255,255,255,0.07) !important;\n\
+            }\n"
+          type: custom:bubble-card
         hash: '#media'
-        icon: mdi:speaker-multiple
-        name: All Media
-        styles: ".bubble-pop-up-container {\n  background: rgba(14,14,20,0.96) !important;\n\
+        icon: mdi:video-switch
+        name: Audio Router
+        styles: ".bubble-pop-up-container {\n  background: rgba(10,10,14,0.97) !important;\n\
           \  border: 1px solid rgba(255,255,255,0.08);\n  backdrop-filter: blur(20px);\n\
           }\n"
         type: custom:bubble-card
+        width_desktop: 640px
       - button_type: name
         card_type: pop-up
         cards:

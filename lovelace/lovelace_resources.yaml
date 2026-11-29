@@ -56,3 +56,6 @@ items:
 - id: d0b7595bb6a84a0a81112f29562a5506
   type: module
   url: /local/community/lovelace-layout-card/layout-card.js?v=156434866247
+- id: 4c13c70ad38241c99fbbf71532655a56
+  type: module
+  url: /local/community/lovelace-auto-entities/auto-entities.js?v=167744584-v1.16.1

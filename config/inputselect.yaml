@@ -1,0 +1,59 @@
+# /config/input-select.yaml: replace the whole file with this.
+# (configuration.yaml has:  input_select: !include input-select.yaml)
+# The destination and radio station options here are only a starting point. The AV Router script resets them
+# from its lists every time it runs, so you never edit destinations or stations in this file.
+ 
+av_pvw_source:
+  name: AV PVW Source
+  icon: mdi:import
+  options:
+    - Spotify
+    - Gaydio
+    - Radio 1
+    - Radio
+ 
+av_pvw_dest:
+  name: AV PVW Destination
+  icon: mdi:export
+  options:
+    - Bedroom
+    - Kitchen
+    - Bathroom
+    - NY1
+ 
+av_pgm_source:
+  name: AV PGM Source
+  icon: mdi:import
+  options:
+    - Black
+    - Spotify
+    - Gaydio
+    - Radio 1
+    - Radio
+ 
+av_pgm_dest:
+  name: AV PGM Destination
+  icon: mdi:export
+  options:
+    - Black
+    - Bedroom
+    - Kitchen
+    - Bathroom
+    - NY1
+ 
+# Spotify playlist picker, filled by the "AV Router - Load Spotify playlists" automation.
+# "Resume" = carry on with whatever Spotify last played.
+av_spotify_pick:
+  name: AV Spotify Pick
+  icon: mdi:spotify
+  options:
+    - Resume
+ 
+# Radio station picker, filled from the "stations:" list in the AV Router script.
+av_radio_pick:
+  name: AV Radio Pick
+  icon: mdi:radio
+  options:
+    - Gaydio London
+    - BBC Radio 1
+ 
