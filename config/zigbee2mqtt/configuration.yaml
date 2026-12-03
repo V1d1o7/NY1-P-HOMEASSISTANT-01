@@ -6,11 +6,13 @@ advanced:
   homeassistant_legacy_triggers: false
   legacy_api: false
   legacy_availability_payload: false
-  network_key: !secret network_key
+  network_key: '!secret.yaml network_key'
+  pan_id: 13784
+  ext_pan_id: [15, 86, 136, 211, 74, 32, 20, 123]
 mqtt:
-  server: !secret mqtt_server
-  user: !secret mqtt_user
-  password: !secret mqtt_password
+  server: '!secret.yaml mqtt_server'
+  user: '!secret.yaml mqtt_user'
+  password: '!secret.yaml mqtt_password'
 frontend:
   enabled: true
   port: 8099
