@@ -2,7 +2,7 @@
     "0x00158d000ad8aaaa": {
         "voltage": 3035,
         "battery": 100,
-        "device_temperature": 28,
+        "device_temperature": 31,
         "power_outage_count": 845,
         "linkquality": 176
     },
@@ -18,7 +18,7 @@
     "0x00158d000af381bf": {
         "voltage": 3015,
         "battery": 100,
-        "device_temperature": 25,
+        "device_temperature": 26,
         "power_outage_count": 27,
         "trigger_count": 0,
         "contact": true,
@@ -26,7 +26,7 @@
     },
     "0x282c02bfffe6f86a": {
         "state": "ON",
-        "voltage": 120.8,
+        "voltage": 121.2,
         "ac_frequency": 60,
         "power": 0,
         "current": 0,
@@ -51,25 +51,25 @@
         "linkquality": 148
     },
     "0x00158d0007efa501": {
-        "temperature": 24.42,
-        "humidity": 47.71,
-        "pressure": 1014.4,
+        "temperature": 22.68,
+        "humidity": 38.75,
+        "pressure": 1016,
         "linkquality": 148,
         "voltage": 2765,
         "battery": 0,
-        "power_outage_count": 2925
+        "power_outage_count": 2979
     },
     "0x00158d000ad9f48e": {
-        "temperature": 24.8,
-        "humidity": 90.4,
-        "pressure": 1014.3,
+        "temperature": 24.79,
+        "humidity": 87.55,
+        "pressure": 1016,
         "linkquality": 192,
-        "voltage": 2955,
-        "battery": 70,
+        "voltage": 2965,
+        "battery": 77,
         "power_outage_count": 62
     },
     "0x282c02bfffec65e7": {
-        "voltage": 121.3,
+        "voltage": 121.7,
         "ac_frequency": 60,
         "energy": 0.94,
         "state": "OFF",
@@ -106,9 +106,9 @@
         "linkquality": 196
     },
     "0x00158d0009ef836c": {
-        "temperature": 22.01,
-        "humidity": 49.89,
-        "pressure": 1014,
+        "temperature": 25.18,
+        "humidity": 41.81,
+        "pressure": 1015.8,
         "voltage": 2985,
         "battery": 90,
         "power_outage_count": 365,
@@ -117,19 +117,19 @@
     "0x00158d000af0c3ba": {
         "voltage": 2995,
         "battery": 97,
-        "device_temperature": 28,
+        "device_temperature": 27,
         "power_outage_count": 11,
         "trigger_count": 0,
-        "contact": true,
+        "contact": false,
         "linkquality": 212
     },
     "0x00158d000adbff6a": {
-        "voltage": 3005,
-        "battery": 100,
-        "power_outage_count": 1445,
-        "temperature": 22.91,
-        "humidity": 48.59,
-        "pressure": 1013.9,
+        "voltage": 2995,
+        "battery": 97,
+        "power_outage_count": 1452,
+        "temperature": 23.6,
+        "humidity": 48.9,
+        "pressure": 1015.6,
         "linkquality": 188
     },
     "0x00158d000ad7ebf3": {
@@ -138,13 +138,13 @@
         "voltage": 2935,
         "battery": 57,
         "device_temperature": 27,
-        "power_outage_count": 1615,
+        "power_outage_count": 1618,
         "trigger_count": 0
     },
     "0x00158d000926fd82": {
-        "voltage": 3055,
+        "voltage": 3065,
         "battery": 100,
-        "device_temperature": 28,
+        "device_temperature": 29,
         "power_outage_count": 141,
         "linkquality": 252
     }
