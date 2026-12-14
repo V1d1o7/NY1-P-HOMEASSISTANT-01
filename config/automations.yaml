@@ -2067,8 +2067,7 @@
       adapt_brightness: true
       transition: '2'
   mode: single
-
-- id: 'av_router_spotify_playlists'
+- id: av_router_spotify_playlists
   alias: AV Router - Load Spotify playlists
   description: Loads your Spotify playlist names into the router's Spotify picker.
   mode: single
@@ -2087,18 +2086,17 @@
       media_content_id: current_user_playlists
     response_variable: lib
   - variables:
-      names: >-
-        {{ (lib['media_player.spotify_tristan_van_tine'].children | default([]))
-           | map(attribute='title') | unique | list }}
+      names: "{{ (lib['media_player.spotify_tristan_van_tine'].children | default([]))\n
+        \  | map(attribute='title') | unique | list }}"
   - condition: template
-    value_template: "{{ names | count > 0 }}"
+    value_template: '{{ names | count > 0 }}'
   - action: input_select.set_options
     target:
       entity_id: input_select.av_spotify_pick
     data:
-      options: "{{ ['Resume'] + (names | reject('eq', 'Resume') | list)[:50] }}"
-
-- id: 'av_router_pgm_sync'
+      options: '{{ [''Resume''] + (names | reject(''eq'', ''Resume'') | list)[:50]
+        }}'
+- id: av_router_pgm_sync
   alias: AV Router - Sync PGM from what is playing
   description: Keeps the router's PGM bus matched to what is actually playing.
   mode: restart
@@ -2109,13 +2107,82 @@
     event: start
   conditions:
   - condition: template
-    value_template: >-
-      {{ trigger.platform != 'event'
-         or trigger.event.data.entity_id.startswith('media_player.') }}
+    value_template: "{{ trigger.platform != 'event'\n   or trigger.event.data.entity_id.startswith('media_player.')
+      }}"
   actions:
-  # Let a TAKE or a cast hand-off finish first.
   - delay:
       seconds: 3
   - action: script.av_router
     data:
       action: sync
+- id: '1797192982457'
+  alias: Christmas LX Stairs
+  description: ''
+  triggers:
+  - trigger: time
+    at: 09:00:00
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+    id: am
+  - trigger: time
+    at: '23:00:00'
+    weekday:
+    - sun
+    - mon
+    - tue
+    - wed
+    - thu
+    - fri
+    - sat
+    id: pm
+  conditions: []
+  actions:
+  - choose:
+    - conditions:
+      - condition: trigger
+        id:
+        - am
+      sequence:
+      - action: switch.turn_on
+        metadata: {}
+        target:
+          entity_id: switch.zigbee_repeater_2
+        data: {}
+      - action: select.select_option
+        metadata: {}
+        target:
+          entity_id: select.ny1_p_wled_01_preset
+        data:
+          option: Christmas 2
+        enabled: false
+    - conditions:
+      - condition: trigger
+        id:
+        - pm
+      sequence:
+      - action: switch.turn_off
+        metadata: {}
+        target:
+          entity_id: switch.zigbee_repeater_2
+        data: {}
+      - if:
+        - condition: media_player.is_off
+          target:
+            device_id: ec7e82046018e9bc59abd23fa069a668
+          options:
+            behavior: all
+            for: 00:00:00
+        then:
+        - action: light.turn_off
+          metadata: {}
+          target:
+            entity_id: light.ny1_p_wled_01
+          data: {}
+        enabled: false
+  mode: single
